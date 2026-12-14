@@ -77,7 +77,7 @@ impl Embeds {
     /// Returns the entry with the specified *embed pattern* (string specified
     /// in the macro). You can also use the index operator `EMBEDS["foo.txt"]`
     /// which works like this method, but panics if no entry with the specified
-    // *embed pattern* is found.
+    /// *embed pattern* is found.
     pub fn get(&self, embed_pattern: &str) -> Option<&EmbeddedEntry> {
         // Yes this is O(n), but building a better data structure as static data
         // is not trivial and it really doesn't matter in this case.
