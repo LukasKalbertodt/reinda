@@ -36,7 +36,7 @@ struct DevGlobEntry {
 impl AssetsInner {
     pub(crate) async fn build(builder: Builder<'_>) -> Result<Self, BuildError> {
         // Collect all glob entries we have.
-        let globs = builder.assets.iter().filter_map(|ab| {
+        let mut globs: Vec<_> = builder.assets.iter().filter_map(|ab| {
             if let EntryBuilderKind::Glob { http_prefix, glob, base_path, .. } = &ab.kind {
                 Some(DevGlobEntry {
                     http_prefix: http_prefix.clone().into_owned(),
@@ -48,6 +48,9 @@ impl AssetsInner {
                 None
             }
         }).collect();
+
+        // The most specific (longest) prefix should be tried first.
+        globs.sort_by_key(|g| std::cmp::Reverse(g.http_prefix.len()));
 
         // Collect all files we know about.
         let mut assets = HashMap::with_capacity(builder.assets.len());
@@ -181,5 +184,37 @@ impl<'a> ModifierContextInner<'a> {
         } else {
             None
         }
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use crate::{Assets, EmbeddedGlob};
+
+    #[tokio::test]
+    async fn glob_longest_prefix_first() {
+        static OUTER: EmbeddedGlob = EmbeddedGlob {
+            pattern: "**/*.svg",
+            files: &[],
+            base_path: "/outer",
+        };
+        static INNER: EmbeddedGlob = EmbeddedGlob {
+            pattern: "*.svg",
+            files: &[],
+            base_path: "/inner",
+        };
+
+        let mut builder = Assets::builder();
+        builder.add_embedded_glob("static/", &OUTER);
+        builder.add_embedded_glob("static/icons/", &INNER);
+        let assets = builder.build().await.unwrap();
+
+        let (path, _) = assets.0.0.match_globs("static/icons/a.svg").unwrap();
+        assert_eq!(path, Path::new("/inner/a.svg"));
+
+        let (path, _) = assets.0.0.match_globs("static/foo/a.svg").unwrap();
+        assert_eq!(path, Path::new("/outer/foo/a.svg"));
     }
 }
