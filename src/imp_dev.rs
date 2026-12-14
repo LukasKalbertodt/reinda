@@ -1,4 +1,4 @@
-use std::{io, marker::PhantomData, path::{Path, PathBuf}, sync::Arc};
+use std::{io, marker::PhantomData, path::{Component, Path, PathBuf}, sync::Arc};
 
 use ahash::{HashMap, HashMapExt};
 use bytes::Bytes;
@@ -98,9 +98,21 @@ impl AssetsInner {
 
 impl AssetsEvenMoreInner {
     fn match_globs(&self, http_path: &str) -> Option<(PathBuf, Modifier)> {
+        // Match like the glob walk at compile time: `*`, `?` and `[...]` do not
+        // match `/`.
+        let options = glob::MatchOptions {
+            require_literal_separator: true,
+            ..glob::MatchOptions::new()
+        };
+
         self.globs.iter().find_map(|item| {
             http_path.strip_prefix(&item.http_prefix)
-                .filter(|suffix| item.glob.suffix.matches(suffix))
+                // Only allow normal path segments to prevent path traversal
+                // (e.g. via `..` or absolute paths) outside of the base path.
+                .filter(|suffix| {
+                    Path::new(suffix).components().all(|c| matches!(c, Component::Normal(_)))
+                })
+                .filter(|suffix| item.glob.suffix.matches_with(suffix, options))
                 .map(|suffix| (
                     item.base_path.join(item.glob.prefix).join(suffix),
                     item.modifier.clone(),

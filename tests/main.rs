@@ -243,6 +243,33 @@ async fn use_case_web() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+#[tokio::test]
+#[cfg(dev_mode)]
+async fn dev_glob_no_path_traversal() -> Result<(), Box<dyn std::error::Error>> {
+    const EMBEDS: reinda::Embeds = reinda::embed! {
+        base_path: "tests/files",
+        files: ["*.txt", "**/*.txt"],
+    };
+
+    let mut builder = Assets::builder();
+    builder.add_embedded("single/", &EMBEDS["*.txt"]);
+    builder.add_embedded("recursive/", &EMBEDS["**/*.txt"]);
+    let assets = builder.build().await?;
+
+    assert!(assets.get("single/peter.txt").is_some());
+    assert!(assets.get("recursive/peter.txt").is_some());
+
+    // `*` must not match `/`
+    assert!(assets.get("single/../files/peter.txt").is_none());
+
+    // `**` matches `/`, but `..` and absolute paths must still be rejected.
+    assert!(assets.get("recursive/../files/peter.txt").is_none());
+    assert!(assets.get("recursive/./peter.txt").is_none());
+    assert!(assets.get(concat!("recursive/", env!("CARGO_MANIFEST_DIR"), "/tests/files/peter.txt")).is_none());
+
+    Ok(())
+}
+
 // TODO:
 // - cyclic dependencies
 // - missing dependencies (modifier asks for other path)
