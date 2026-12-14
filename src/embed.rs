@@ -188,6 +188,17 @@ impl EmbeddedFile {
         { self.content.into() }
     }
 
+    /// Returns the contents of this file. In prod mode, this is the embedded
+    /// content (like `Self::content`) and always returns `Ok(_)`. In dev
+    /// mode, the file is loaded from the file system.
+    pub async fn load(&self) -> Result<std::borrow::Cow<'static, [u8]>, std::io::Error> {
+        #[cfg(prod_mode)]
+        { Ok(self.content()) }
+
+        #[cfg(dev_mode)]
+        { tokio::fs::read(self.full_path).await.map(Into::into) }
+    }
+
     pub(crate) fn data_source(&self) -> DataSource {
         #[cfg(dev_mode)]
         { DataSource::File(self.full_path.into()) }
