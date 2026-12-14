@@ -53,6 +53,35 @@ async fn minimal() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+const PETER: reinda::Embeds = reinda::embed! {
+    base_path: "tests/files",
+    files: ["peter.txt"],
+};
+
+#[test]
+#[should_panic(expected = "invalid HTTP path")]
+fn single_file_empty_http_path() {
+    Assets::builder().add_embedded("", &PETER["peter.txt"]);
+}
+
+#[test]
+#[should_panic(expected = "invalid HTTP path")]
+fn single_file_dir_http_path() {
+    Assets::builder().add_embedded("static/", &PETER["peter.txt"]);
+}
+
+#[test]
+#[should_panic(expected = "invalid HTTP path")]
+fn add_file_empty_http_path() {
+    Assets::builder().add_file("", "tests/files/peter.txt");
+}
+
+#[test]
+#[should_panic(expected = "invalid HTTP path")]
+fn add_file_dir_http_path() {
+    Assets::builder().add_file("static/", "tests/files/peter.txt");
+}
+
 /// This is almost the same setup as in `examples/main.rs`.
 #[tokio::test]
 #[cfg(feature = "hash")]

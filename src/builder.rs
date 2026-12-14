@@ -47,14 +47,18 @@ impl<'a> Builder<'a> {
     /// Adds an asset by *FS path*, to be loaded at runtime (instead of being
     /// embedded into the executable). In prod mode, this is loaded in
     /// `Builder::build`. Mounts it under the given HTTP path.
+    ///
+    /// **Panics** if `http_path` is empty or ends with `/`.
     pub fn add_file(
         &mut self,
         http_path: impl Into<Cow<'a, str>>,
         fs_path: impl Into<PathBuf>,
     ) -> &mut EntryBuilder<'a> {
+        let http_path = http_path.into();
+        assert_single_file_http_path(&http_path);
         self.assets.push(EntryBuilder {
             kind: EntryBuilderKind::Single {
-                http_path: http_path.into(),
+                http_path,
                 source: DataSource::File(fs_path.into()),
             },
             path_hash: PathHash::None,
@@ -66,6 +70,9 @@ impl<'a> Builder<'a> {
     /// Adds an embedded entry (single file or glob). Just calls
     /// [`Self::add_embedded_file`] or [`Self::add_embedded_glob`], depending
     /// on `entry`. See those functions for more information.
+    ///
+    /// Note that `http_path` means different things depending on `entry`:
+    /// for single files, it's the full HTTP path; for globs, it's a prefix.
     pub fn add_embedded(
         &mut self,
         http_path: impl Into<Cow<'a, str>>,
@@ -78,14 +85,19 @@ impl<'a> Builder<'a> {
     }
 
     /// Adds an embedded file and mounts it under the given HTTP path.
+    ///
+    /// **Panics** if `http_path` is empty or ends with `/`. Unlike for globs,
+    /// `http_path` is the full path of the file, not a prefix.
     pub fn add_embedded_file(
         &mut self,
         http_path: impl Into<Cow<'a, str>>,
         file: &EmbeddedFile,
     ) -> &mut EntryBuilder<'a> {
+        let http_path = http_path.into();
+        assert_single_file_http_path(&http_path);
         self.assets.push(EntryBuilder {
             kind: EntryBuilderKind::Single {
-                http_path: http_path.into(),
+                http_path,
                 source: file.data_source(),
             },
             path_hash: PathHash::None,
@@ -238,6 +250,20 @@ impl<'a> EntryBuilder<'a> {
                 }
             },
         }
+    }
+}
+
+/// Makes sure the HTTP path of a single file is not empty and does not end
+/// with `/`. Such paths are not reachable in practice and likely the result of
+/// passing a prefix (as for globs) instead of a full path.
+fn assert_single_file_http_path(http_path: &str) {
+    if http_path.is_empty() || http_path.ends_with('/') {
+        panic!(
+            "invalid HTTP path '{}' for single file: must not be empty or end with '/'. \
+                Note: for single files, the HTTP path is the full path, not a prefix \
+                (unlike for globs).",
+            http_path,
+        );
     }
 }
 

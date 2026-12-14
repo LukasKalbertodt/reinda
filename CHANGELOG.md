@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 
 ## [Unreleased]
+- Panic when adding a single file with an empty HTTP path or one ending in `/` (`add_file`, `add_embedded_file` and `add_embedded`).
+  Such assets were unreachable, usually caused by passing a prefix (like for globs) instead of the full path.
 
 
 ## [0.3.0] - 2024-05-15
