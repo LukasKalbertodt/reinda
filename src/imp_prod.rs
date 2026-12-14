@@ -4,7 +4,7 @@ use ahash::{HashMap, HashMapExt};
 use bytes::Bytes;
 
 use crate::{
-    builder::EntryBuilderKind, Asset, BuildError, Builder, DataSource, Modifier,
+    builder::EntryBuilderKind, Asset, BuildError, Builder, ByteLen, DataSource, Modifier,
     ModifierContext, EntryBuilder, PathHash,
     dep_graph::DepGraph,
     hash::PathMap,
@@ -17,10 +17,19 @@ pub(crate) struct AssetsInner {
 }
 
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub(crate) struct AssetInner {
     content: Bytes,
     hashed_filename: bool,
+}
+
+impl fmt::Debug for AssetInner {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AssetInner")
+            .field("content", &ByteLen(self.content.len()))
+            .field("hashed_filename", &self.hashed_filename)
+            .finish()
+    }
 }
 
 impl AssetsInner {

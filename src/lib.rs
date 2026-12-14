@@ -356,11 +356,32 @@ enum PathHash<'a> {
     },
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 enum DataSource {
     File(PathBuf),
     #[cfg_attr(dev_mode, allow(dead_code))]
     Loaded(Bytes),
+}
+
+impl fmt::Debug for DataSource {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            DataSource::File(path) => f.debug_tuple("File").field(path).finish(),
+            DataSource::Loaded(bytes) => f.debug_tuple("Loaded")
+                .field(&ByteLen(bytes.len()))
+                .finish(),
+        }
+    }
+}
+
+/// Helper to `Debug` print file contents only by their length, instead of
+/// dumping the whole content.
+struct ByteLen(usize);
+
+impl fmt::Debug for ByteLen {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "<{} bytes>", self.0)
+    }
 }
 
 impl DataSource {

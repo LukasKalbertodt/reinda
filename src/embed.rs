@@ -1,8 +1,10 @@
 //! API related to `embed!` macro.
 
-use std::ops;
+use std::{fmt, ops};
 
 use crate::DataSource;
+#[cfg(prod_mode)]
+use crate::ByteLen;
 
 
 /// Collection of files embedded into the executable by [`embed!`][super::embed!].
@@ -45,7 +47,6 @@ pub struct EmbeddedGlob {
 }
 
 /// A single file embedded by [`embed!`][super::embed!].
-#[derive(Debug)]
 pub struct EmbeddedFile {
     #[doc(hidden)]
     pub path: &'static str,
@@ -65,6 +66,19 @@ pub struct EmbeddedFile {
     #[cfg(prod_mode)]
     #[doc(hidden)]
     pub compressed: bool,
+}
+
+impl fmt::Debug for EmbeddedFile {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut s = f.debug_struct("EmbeddedFile");
+        s.field("path", &self.path);
+        #[cfg(dev_mode)]
+        s.field("full_path", &self.full_path);
+        #[cfg(prod_mode)]
+        s.field("content", &ByteLen(self.content.len()))
+            .field("compressed", &self.compressed);
+        s.finish()
+    }
 }
 
 impl Embeds {
