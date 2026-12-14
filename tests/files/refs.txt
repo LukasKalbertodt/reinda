@@ -1,0 +1,1 @@
+foo.txt.map foo.txt bar.txt.map bar.txt

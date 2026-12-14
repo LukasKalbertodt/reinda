@@ -164,17 +164,21 @@ impl<'a> ModifierContextInner<'a> {
 }
 
 fn path_fixup(original: Bytes, paths: &[Cow<'static, str>], path_map: &PathMap) -> Bytes {
-    use aho_corasick::AhoCorasick;
+    use aho_corasick::{AhoCorasick, MatchKind};
 
-    let needles = paths.iter()
-        .map(AsRef::as_ref)
-        .filter(|path| path_map.get(path).is_some());
-    let replacer = AhoCorasick::new(needles).unwrap();
+    // We use all paths as needles, even those without hash, and use
+    // leftmost-longest semantics. Otherwise, a path that is a prefix of
+    // another (e.g. `foo.js` and `foo.js.map`) would be replaced inside the
+    // longer one.
+    let replacer = AhoCorasick::builder()
+        .match_kind(MatchKind::LeftmostLongest)
+        .build(paths.iter().map(|p| p.as_bytes()))
+        .unwrap();
     let mut out = Vec::with_capacity(original.len());
     replacer.replace_all_with_bytes(&original, &mut out, |_, needle, out| {
         let needle = std::str::from_utf8(needle).unwrap(); // Input was str
-        let hashed = path_map.get(needle).unwrap(); // we checked this above
-        out.extend_from_slice(hashed.as_bytes());
+        let replacement = path_map.get(needle).unwrap_or(needle);
+        out.extend_from_slice(replacement.as_bytes());
         true
     });
     out.into()

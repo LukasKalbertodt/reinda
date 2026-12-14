@@ -270,6 +270,29 @@ async fn dev_glob_no_path_traversal() -> Result<(), Box<dyn std::error::Error>> 
     Ok(())
 }
 
+#[tokio::test]
+#[cfg(all(prod_mode, feature = "hash"))]
+async fn path_fixup_overlapping_paths() -> Result<(), Box<dyn std::error::Error>> {
+    const EMBEDS: reinda::Embeds = reinda::embed! {
+        base_path: "tests/files",
+        files: ["peter.txt", "refs.txt"],
+    };
+
+    let mut builder = Assets::builder();
+    builder.add_embedded("foo.txt", &EMBEDS["peter.txt"]).with_hash();
+    builder.add_embedded("foo.txt.map", &EMBEDS["refs.txt"]).with_hash();
+    builder.add_embedded("bar.txt", &EMBEDS["peter.txt"]).with_hash();
+    builder.add_embedded("bar.txt.map", &EMBEDS["peter.txt"]);
+    builder.add_embedded("refs.txt", &EMBEDS["refs.txt"])
+        .with_path_fixup(["foo.txt", "foo.txt.map", "bar.txt", "bar.txt.map"]);
+    let assets = builder.build().await?;
+
+    assert_get!(assets, "refs.txt", false,
+        "foo._P6NtSoeWArw.txt.map foo.xwmi7av4kIn7.txt bar.txt.map bar.xwmi7av4kIn7.txt\n");
+
+    Ok(())
+}
+
 // TODO:
 // - cyclic dependencies
 // - missing dependencies (modifier asks for other path)
