@@ -4,8 +4,20 @@ All notable changes to this project will be documented in this file.
 
 
 ## [Unreleased]
+
+
+## [0.3.1] - 2026-12-14
+- Add `EmbeddedFile::load` to get a file's contents in both dev and prod mode.
 - Panic when adding a single file with an empty HTTP path or one ending in `/` (`add_file`, `add_embedded_file` and `add_embedded`).
   Such assets were unreachable, usually caused by passing a prefix (like for globs) instead of the full path.
+- Fix path traversal in dev mode: requests with `..` segments or absolute paths could load files outside the base path via glob entries.
+- Fix glob matching in dev mode being inconsistent with prod mode: `*`, `?` and `[...]` no longer match `/` (e.g. `icons/*.svg` matched `icons/sub/a.svg` only in dev mode).
+- Fix dev mode trying globs in insertion order instead of most specific (longest) HTTP prefix first.
+- Fix `with_path_fixup` corrupting paths that are a prefix of another path (e.g. `foo.js` inside `foo.js.map`).
+- `Debug` impls no longer print entire file contents, only their length.
+- Remove unused dependency `thiserror` and tokio feature `io-util`.
+- Update `litrs` to v1.0 (internal dependency of the proc macro).
+- Fix various typos and errors in docs.
 
 
 ## [0.3.0] - 2024-05-15
@@ -51,7 +63,8 @@ You probably can best learn the API completely anew. Here are just some changes:
 - Everything
 
 
-[Unreleased]: https://github.com/LukasKalbertodt/reinda/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/LukasKalbertodt/reinda/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/LukasKalbertodt/reinda/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/LukasKalbertodt/reinda/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/LukasKalbertodt/reinda/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/LukasKalbertodt/reinda/compare/v0.1.0...v0.2.0
