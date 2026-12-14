@@ -124,7 +124,7 @@ impl<'a> Builder<'a> {
     ///   in: `animals/cat.svg` and `animals/dog.svg`.
     ///
     /// This might sound complicated but should be fairly straight forward and
-    /// is, I think, the must useful in practice.
+    /// is, I think, the most useful in practice.
     pub fn add_embedded_glob(
         &mut self,
         http_path: impl Into<Cow<'a, str>>,
@@ -163,9 +163,9 @@ impl<'a> EntryBuilder<'a> {
     ///
     /// This helps a lot with caching on the web. If you include the content
     /// hash in the filename then you can set very strong caching headers, like
-    /// `Cache-control :public, max-age=31536000, immutable`, meaning that the
+    /// `Cache-Control: public, max-age=31536000, immutable`, meaning that the
     /// browser can cache that file for essentially infinitely long time
-    /// without relying on `If-Modified-Since` or `E-Tag` headers.
+    /// without relying on `If-Modified-Since` or `ETag` headers.
     ///
     /// In dev mode, hashes are never inserted.
     ///
@@ -182,7 +182,7 @@ impl<'a> EntryBuilder<'a> {
     }
 
     // TODO: make public again once its tested.
-    /// Like [`Self::with_hash`], but lets you specify where it insert the hash.
+    /// Like [`Self::with_hash`], but lets you specify where to insert the hash.
     #[cfg(feature = "hash")]
     #[allow(dead_code)]
     fn with_hash_between(&mut self, prefix: &'a str, suffix: &'a str) -> &mut Self {
@@ -190,7 +190,7 @@ impl<'a> EntryBuilder<'a> {
         self
     }
 
-    /// Replaces occurences of any of the given *unhashed HTTP paths* in this
+    /// Replaces occurrences of any of the given *unhashed HTTP paths* in this
     /// asset with the corresponding *hashed HTTP path*. This is a specialized
     /// version of [`Self::with_modifier`].
     pub fn with_path_fixup<D, T>(&mut self, paths: D) -> &mut Self

@@ -11,7 +11,7 @@ struct NodeData<'a> {
     /// List of assets this asset depends on.
     dependencies: HashSet<&'a str>,
 
-    /// Set of assets that are dependant on this asset.
+    /// Set of assets that are dependent on this asset.
     rev_dependencies: HashSet<&'a str>,
 }
 

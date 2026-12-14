@@ -87,7 +87,7 @@
 //!
 //! # Glossary: kinds of paths
 //!
-//! This library is dealing with different kind of paths, which could be
+//! This library is dealing with different kinds of paths, which could be
 //! confused for one another. Here are the terms these docs try to use:
 //!
 //! - *FS path*: a proper path referring to one file on the file system.
@@ -107,14 +107,14 @@
 //! # Cargo features
 //!
 //! - **`compress`** (enabled by default): if enabled, embedded files are
-//!   compressed. This often noticably reduces the binary size of the
+//!   compressed. This often noticeably reduces the binary size of the
 //!   executable. This feature adds the `brotli` dependency.
 //!
 //! - **`hash`** (enabled by default): is required for support of filename
 //!   hashing (see above). This feature adds the `base64` and `sha2`
 //!   dependencies.
 //!
-//! - **`always-prod`**: enabled *prod* mode even when compiled in debug mode.
+//! - **`always-prod`**: enables *prod* mode even when compiled in debug mode.
 //!   See the section about "prod" and "dev" mode above.
 //!
 //!
@@ -174,13 +174,13 @@ pub use self::{
 /// - **`base_path`** (string): a base path that is prefixed to all values in
 ///   `files`. Relative to `Cargo.toml`. Empty if unspecified. For a path `path`
 ///   in `files`, the following file is loaded:
-///   `${CARGO_MANIFEST_DIR}/${base_dir}/${path}`.
+///   `${CARGO_MANIFEST_DIR}/${base_path}/${path}`.
 ///
 /// - **`print_stats`** (bool): if set to true, reinda will print stats about
 ///   embedded files at compile time. Default: `false`.
 ///
 /// - **`compression_threshold`** (float): number between 0 and 1 that
-///   determines how well a file need to be compressible for it to be stored
+///   determines how well a file needs to be compressible for it to be stored
 ///   in compressed form. A value of 0.7 would mean that a file is stored in
 ///   compressed form if that form is at most 70% as large as the original
 ///   file. There is a balance to strike: compression obviously reduces the
@@ -193,7 +193,7 @@ pub use self::{
 /// For compression to be used at all, the `compress` feature needs to be
 /// enabled.
 ///
-/// All entries in `files` falls in one of two categories. Either it's a plain
+/// All entries in `files` fall into one of two categories. Either it's a plain
 /// path without any (non-escaped) glob meta characters (`*?[]`), then the
 /// resulting entry will be [`EmbeddedFile`]. Otherwise, if it contains glob
 /// characters, it results in an [`EmbeddedGlob`]. Glob characters can be
@@ -249,7 +249,7 @@ impl Assets {
 }
 
 
-/// An fully prepared asset.
+/// A fully prepared asset.
 ///
 /// Very cheap to clone (in prod mode anyway, which is the only thing that
 /// matters).
@@ -428,7 +428,7 @@ impl std::fmt::Debug for Modifier {
     }
 }
 
-/// A glob patttern split after all leading fixed path segments.
+/// A glob pattern split after all leading fixed path segments.
 #[cfg_attr(test, derive(PartialEq, Eq))]
 #[derive(Debug, Clone)]
 struct SplitGlob {

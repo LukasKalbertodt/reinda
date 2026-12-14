@@ -56,7 +56,7 @@ pub(crate) fn path_of<'a>(
 
 
     /// How many bytes of the 32 byte (256 bit) hash are used and encoded in the
-    /// filename. We use a multiple of 9, as base64 encodes 3 bytes with 4
+    /// filename. We use a multiple of 3, as base64 encodes 3 bytes with 4
     /// chars. With a multiple of 3 input bytes, we do not waste base64 chars.
     const HASH_BYTES_IN_FILENAME: usize = 9;
 

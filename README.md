@@ -9,7 +9,7 @@ Assets can be compressed and embedded into the binary file to obtain an easy to
 deploy standalone executable. In debug mode, assets are loaded dynamically to
 avoid having to recompile the backend. A hash can be automatically included in
 an asset's filename to enable good caching on the web. In release mode, this
-crate prepares everything up-front such that the actually serving the file via
+crate prepares everything up-front such that actually serving the file via
 HTTP can be as fast as possible.
 
 You might know the crate `rust-embed`: `reinda` does basically the same, but for
@@ -27,7 +27,7 @@ const EMBEDS: Embeds = embed! {
 };
 
 // Configure assets
-let mut builder = Assets::build();
+let mut builder = Assets::builder();
 builder.add_embedded("index.html", &EMBEDS["index.html"]);
 builder.add_embedded("static/", &EMBEDS["bundle.*.js"]);
 let assets = builder.build().await?;

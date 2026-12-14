@@ -130,7 +130,7 @@ impl Globness {
         let mut unescaped = String::new();
         let mut offset = 0;
         while let Some(i) = s[offset..].find(&['?', '*', '[', ']']) {
-            // Push the preceeding uninteresting part to the output string.
+            // Push the preceding uninteresting part to the output string.
             unescaped.push_str(&s[offset..][..i]);
 
             // We found a meta character. The only way the input string isn't a

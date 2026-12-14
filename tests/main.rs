@@ -222,7 +222,7 @@ async fn use_case_web() -> Result<(), Box<dyn std::error::Error>> {
         assert_get!(assets, "static/font/open-sans/latin-i700.woff2", false,
             include_bytes!("../examples/assets/fonts/latin-i700.woff2"));
 
-        // Without hashes, its unchanged.
+        // Without hashes, it's unchanged.
         assert_get!(assets, "static/style.css", false,
             include_str!("../examples/assets/style.css"));
 
